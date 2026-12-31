@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "viperctl"
-version = "0.1.0"
-description = "Command-line lighting control for the Patriot Viper V770 keyboard"
+version = "0.2.0"
+description = "Command-line client for the Patriot Viper V770 keyboard"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "viperctl contributors" }]
 keywords = ["viper", "v770", "rgb", "keyboard", "hid"]
+dependencies = ["viper>=0.2.0"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Environment :: Console",

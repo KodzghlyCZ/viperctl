@@ -1,13 +1,13 @@
 # viperctl
 
-Command-line lighting control for the Patriot Viper V770. It talks to the keyboard over HID, so Linux does not need the Windows GUI.
+Command-line client for the Patriot Viper V770. It uses the `viper` library, which talks to the keyboard over HID.
 
-The official app writes keyboard brightness `0` when applying lighting. This tool sends the real `0-50` brightness value.
+The library lives in the sibling `viper` repo. A GUI should import that library directly.
 
 ## Install
 
 ```powershell
-cd viperctl
+python -m pip install -e ..\viper
 python -m pip install -e .
 python -m viperctl status
 ```
@@ -20,34 +20,42 @@ If the `viperctl` script directory is on `PATH`, the same command is `viperctl s
 viperctl status
 viperctl effects
 viperctl set --effect static --color red --brightness 40
+viperctl set --effect static --color '#FF2000' --brightness 50
 viperctl set --effect wave --speed 7
-viperctl palm --effect static --color white --brightness 30
+viperctl palm --effect static --color '#FF3000' --brightness 50
+viperctl keys --profile 1
+viperctl key --all --color '#FF2000' --profile 1
+viperctl key --key esc --color '#FF0000' --profile 1
+viperctl game on
+viperctl winlock off
+viperctl rate 250
+viperctl response 10
+viperctl keymap
+viperctl keymap --key pause --to scrolllock
+viperctl keymap --key pause --combo ctrl,c
+viperctl keymap --key pause --media mute
+viperctl keymap --key pause --macro 0
+viperctl keymap --key pause --disable
+viperctl keymap --key pause --reset
+viperctl macro
+viperctl macro --slot 0 --export macro0.bin
+viperctl backup
+viperctl restore %USERPROFILE%\.viperctl\backups\viper-YYYYMMDD-HHMMSS.json
+viperctl reset --yes
 ```
 
 Add `--json` when another tool needs structured output.
 
-`set` and `palm` are read-modify-write: omitted flags keep the current value. Each write is read back, and the command fails if the keyboard did not accept it.
+`set` and `palm` are read-modify-write: omitted flags keep the current value. Keyboard writes are read back, and the command fails if the keyboard did not accept them. The palm-rest query keeps reporting the previous stored color after a write, so `palm` treats the keyboard ACK as success and remembers the last written palm state for later commands.
 
 Speed for keyboard lighting is `0` slowest through `10` fastest.
 
-## Linux
+Report rate is `125`, `250`, `500`, or `1000` Hz. Changing it can make the keyboard reappear on USB. Response time is `2`, `4`, `8`, `10`, `16`, or `20` ms.
 
-The control interface is a hidraw node for USB `04d9:a12e`. If opening it fails with a permission error, add a udev rule:
+`backup` saves lighting, palette, settings, keymap, lighting profiles, and all 32 macro slots. `restore` writes that snapshot back and checks the keymap and macros by readback. The first keymap or macro write also saves the current map as the default used by `keymap --reset`.
 
-```udev
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="a12e", MODE="0660", TAG+="uaccess"
-```
+`macro --import` accepts a 192-byte raw slot. `keymap --macro` can assign a key to a slot.
 
-Then reload udev and replug the keyboard.
+`reset --yes` sends the factory-reset command. Lighting, keymap, macros, and settings return to the keyboard defaults.
 
-## Library
-
-```python
-from viperctl import ViperV770
-
-with ViperV770.open() as keyboard:
-    print(keyboard.get_lighting())
-    keyboard.set_lighting(color=1, brightness=40)
-```
-
-Per-key profile upload is not in this first CLI. The device layer is the place to add it.
+Protocol details are in the `viper` repo, in `docs/protocol.md`.
