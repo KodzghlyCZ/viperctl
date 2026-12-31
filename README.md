@@ -2,13 +2,15 @@
 
 Command-line client for the Patriot Viper V770. It uses the `viper` library, which talks to the keyboard over HID.
 
-The library lives in the sibling `viper` repo. A GUI should import that library directly.
+The library lives in [KodzghlyCZ/viper](https://github.com/KodzghlyCZ/viper). A GUI should import that library directly.
 
 ## Install
 
 ```powershell
-python -m pip install -e ..\viper
-python -m pip install -e .
+git clone https://github.com/KodzghlyCZ/viper.git
+git clone https://github.com/KodzghlyCZ/viperctl.git
+python -m pip install -e .\viper
+python -m pip install -e .\viperctl
 python -m viperctl status
 ```
 

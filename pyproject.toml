@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "viperctl contributors" }]
 keywords = ["viper", "v770", "rgb", "keyboard", "hid"]
-dependencies = ["viper>=0.2.0"]
+dependencies = ["viper @ git+https://github.com/KodzghlyCZ/viper.git"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Environment :: Console",
